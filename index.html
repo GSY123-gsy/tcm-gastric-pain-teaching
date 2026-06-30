@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中医诊断学 - 胃脘痛门诊实录教学</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "SimSun", sans-serif;
+            background: linear-gradient(135deg, #1a0f0a 0%, #2d1810 50%, #1a0f0a 100%);
+            min-height: 100vh;
+            color: #f5e6d3;
+            overflow-x: hidden;
+        }
+
+        .tcm-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.05;
+            background-image: 
+                radial-gradient(circle at 20% 30%, #d4a574 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, #c9956c 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid rgba(212, 165, 116, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #d4a574;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(212, 165, 116, 0.3);
+            letter-spacing: 4px;
+        }
+
+        .header .subtitle {
+            font-size: 16px;
+            color: #a08060;
+            font-style: italic;
+        }
+
+        .header .case-info {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #8b7355;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 25px;
+        }
+
+        .video-section {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(212, 165, 116, 0.2);
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10;
+        }
+
+        .video-overlay.hidden {
+            display: none;
+        }
+
+        .start-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #d4a574, #b8956a);
+            color: #1a0f0a;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 165, 116, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.6);
+        }
+
+        .progress-bar-container {
+            margin-top: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #a08060;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            position: relative;
+            overflow: visible;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4a574, #e8c9a0);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-markers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .marker {
+            position: absolute;
+            top: -3px;
+            width: 14px;
+            height: 14px;
+            background: #d4a574;
+            border: 2px solid #1a0f0a;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .marker.completed {
+            background: #4a7c59;
+        }
+
+        .marker.current {
+            transform: translateX(-50%) scale(1.3);
+            box-shadow: 0 0 10px rgba(212, 165, 116, 0.8);
+        }
+
+        .marker:hover {
+            transform: translateX(-50%) scale(1.2);
+        }
+
+        .marker-label {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: #a08060;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .marker:hover .marker-label {
+            opacity: 1;
+        }
+
+        .question-section {
+            margin-top: 20px;
+        }
+
+        .question-card {
+            background: rgba(26, 15, 10, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(212, 165, 116, 0.3);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(212, 165, 116, 0.2);
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: #d4a574;
+            font-weight: bold;
+            padding: 5px 12px;
+            background: rgba(212, 165, 116, 0.15);
+            border-radius: 15px;
+        }
+
+        .question-type {
+            font-size: 12px;
+            color: #a08060;
+        }
+
+        .question-text {
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #f5e6d3;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 165, 116, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .option-item:hover {
+            background: rgba(212, 165, 116, 0.1);
+            border-color: rgba(212, 165, 116, 0.4);
+        }
+
+        .option-item.selected {
+            background: rgba(212, 165, 116, 0.2);
+            border-color: #d4a574;
+        }
+
+        .option-item.correct {
+            background: rgba(74, 124, 89, 0.3);
+            border-color: #4a7c59;
+        }
+
+        .option-item.wrong {
+            background: rgba(180, 80, 80, 0.3);
+            border-color: #b45050;
+        }
+
+        .option-item.disabled {
+            pointer-events: none;
+        }
+
+        .option-label {
+            font-weight: bold;
+            color: #d4a574;
+            min-width: 24px;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.6;
+        }
+
+        .fill-input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(212, 165, 116, 0.3);
+            border-radius: 8px;
+            color: #f5e6d3;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .fill-input:focus {
+            outline: none;
+            border-color: #d4a574;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .fill-input.correct {
+            border-color: #4a7c59;
+            background: rgba(74, 124, 89, 0.2);
+        }
+
+        .fill-input.wrong {
+            border-color: #b45050;
+            background: rgba(180, 80, 80, 0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4a574, #b8956a);
+            color: #1a0f0a;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(212, 165, 116, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #d4a574;
+            border: 1px solid rgba(212, 165, 116, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 165, 116, 0.15);
+        }
+
+        .feedback-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .feedback-box.correct {
+            background: rgba(74, 124, 89, 0.2);
+            border: 1px solid rgba(74, 124, 89, 0.5);
+        }
+
+        .feedback-box.wrong {
+            background: rgba(180, 80, 80, 0.2);
+            border: 1px solid rgba(180, 80, 80, 0.5);
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .feedback-box.correct .feedback-title {
+            color: #6ab07a;
+        }
+
+        .feedback-box.wrong .feedback-title {
+            color: #d47070;
+        }
+
+        .feedback-hint {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #c4b090;
+        }
+
+        .ai-thought-btn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: rgba(100, 80, 140, 0.3);
+            border: 1px solid rgba(150, 120, 200, 0.4);
+            color: #b090d0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .ai-thought-btn.show {
+            display: inline-flex;
+        }
+
+        .ai-thought-btn:hover {
+            background: rgba(100, 80, 140, 0.5);
+        }
+
+        .ai-thought-btn::before {
+            content: "🧠";
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(212, 165, 116, 0.2);
+        }
+
+        .sidebar-title {
+            font-size: 16px;
+            color: #d4a574;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(212, 165, 116, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-list {
+            list-style: none;
+        }
+
+        .step-item {
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .step-item:hover {
+            background: rgba(212, 165, 116, 0.1);
+        }
+
+        .step-item.active {
+            background: rgba(212, 165, 116, 0.2);
+            color: #d4a574;
+        }
+
+        .step-item.completed {
+            color: #6ab07a;
+        }
+
+        .step-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .step-item.active .step-icon {
+            background: #d4a574;
+            color: #1a0f0a;
+        }
+
+        .step-item.completed .step-icon {
+            background: #4a7c59;
+            color: #fff;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .score-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #d4a574;
+        }
+
+        .score-total {
+            font-size: 16px;
+            color: #a08060;
+        }
+
+        .score-label {
+            font-size: 13px;
+            color: #8b7355;
+            margin-top: 5px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a0f0a, #2d1810);
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(212, 165, 116, 0.4);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid rgba(212, 165, 116, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: #d4a574;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #a08060;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #d4a574;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .ai-thought-content {
+            line-height: 1.9;
+            font-size: 15px;
+        }
+
+        .ai-thought-content p {
+            margin-bottom: 12px;
+        }
+
+        .ai-thought-content .highlight {
+            color: #d4a574;
+            font-weight: 500;
+        }
+
+        .ai-thought-content .formula {
+            background: rgba(212, 165, 116, 0.1);
+            padding: 10px 15px;
+            border-left: 3px solid #d4a574;
+            margin: 15px 0;
+            font-style: italic;
+        }
+
+        .medical-record {
+            line-height: 2;
+        }
+
+        .record-section {
+            margin-bottom: 18px;
+        }
+
+        .record-label {
+            color: #d4a574;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .record-content {
+            color: #e0d0b8;
+            padding-left: 10px;
+            border-left: 2px solid rgba(212, 165, 116, 0.3);
+        }
+
+        .final-summary {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .final-summary h2 {
+            color: #d4a574;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: rgba(212, 165, 116, 0.1);
+            border: 1px solid rgba(212, 165, 116, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .summary-card h4 {
+            color: #d4a574;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .summary-card p {
+            line-height: 1.8;
+            color: #c4b090;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .welcome-screen h2 {
+            font-size: 28px;
+            color: #d4a574;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen p {
+            font-size: 16px;
+            line-height: 1.9;
+            color: #c4b090;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .welcome-tips {
+            text-align: left;
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 20px;
+            background: rgba(212, 165, 116, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #d4a574;
+        }
+
+        .welcome-tips h4 {
+            color: #d4a574;
+            margin-bottom: 12px;
+        }
+
+        .welcome-tips ul {
+            list-style: none;
+        }
+
+        .welcome-tips li {
+            padding: 6px 0;
+            color: #c4b090;
+            font-size: 14px;
+        }
+
+        .welcome-tips li::before {
+            content: "✦ ";
+            color: #d4a574;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .video-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        .play-pause-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d4a574;
+            border: none;
+            color: #1a0f0a;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .play-pause-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .time-display {
+            font-size: 13px;
+            color: #a08060;
+            font-family: monospace;
+        }
+
+        .video-progress {
+            flex: 1;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .video-progress-fill {
+            height: 100%;
+            background: #d4a574;
+            border-radius: 3px;
+            width: 0%;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .volume-slider {
+            width: 60px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                order: -1;
+            }
+        }
+
+        .chat-section {
+            margin-top: 25px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(212, 165, 116, 0.3);
+        }
+
+        .section-title .title-icon {
+            font-size: 24px;
+        }
+
+        .section-title h3 {
+            color: #d4a574;
+            font-size: 20px;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+
+        .chat-panel {
+            width: 100%;
+            height: 380px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            border: 1px solid rgba(212, 165, 116, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(212, 165, 116, 0.3);
+            border-radius: 3px;
+        }
+
+        .chat-message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            line-height: 1.6;
+            font-size: 14px;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            background: rgba(212, 165, 116, 0.25);
+            border: 1px solid rgba(212, 165, 116, 0.4);
+            color: #f5e6d3;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message.ai {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 165, 116, 0.2);
+            color: #e0d0b8;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-message.ai .ai-label {
+            font-size: 12px;
+            color: #d4a574;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .chat-message.typing {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chat-message.typing .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d4a574;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .chat-message.typing .dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .chat-message.typing .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .chat-message.typing .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-8px);
+                opacity: 1;
+            }
+        }
+
+        .chat-input-area {
+            padding: 12px 15px;
+            border-top: 1px solid rgba(212, 165, 116, 0.2);
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(212, 165, 116, 0.3);
+            border-radius: 20px;
+            color: #f5e6d3;
+            font-family: inherit;
+            font-size: 14px;
+            resize: none;
+            max-height: 80px;
+            min-height: 40px;
+            line-height: 1.4;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #d4a574;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .chat-input::placeholder {
+            color: #8b7355;
+        }
+
+        .chat-send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d4a574, #b8956a);
+            border: none;
+            color: #1a0f0a;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .chat-send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 10px rgba(212, 165, 116, 0.4);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 500px) {
+            .chat-panel {
+                height: 320px;
+            }
+            .section-title h3 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="tcm-pattern"></div>
+    
+    <div class="container">
+        <header class="header">
+            <h1>中医诊断学 · 门诊实录教学</h1>
+            <div class="subtitle">—— 国医大师熊继柏教授门诊案例 ——</div>
+            <div class="case-info">胃脘痛 · 寒湿困脾证</div>
+        </header>
+
+        <div class="main-content">
+            <div class="video-section">
+                <div class="video-wrapper">
+                    <video id="mainVideo" src="https://rain-ai-course-base-resource.xuetangx.com/rain_ai_knowledge_base/4190/22317/%E9%97%A8%E8%AF%A8%E8%84%98%E8%85%B9%E7%96%BC%E7%97%9B_1782803935196.mp4"></video>
+                    <div class="video-overlay" id="videoOverlay">
+                        <button class="start-btn" id="startBtn">开始学习</button>
+                    </div>
+                </div>
+
+                <div class="video-controls">
+                    <button class="play-pause-btn" id="playPauseBtn">▶</button>
+                    <div class="video-progress" id="videoProgress">
+                        <div class="video-progress-fill" id="videoProgressFill"></div>
+                    </div>
+                    <span class="time-display" id="timeDisplay">00:00 / 00:00</span>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span>学习进度</span>
+                        <span id="progressText">0 / 9 步</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                        <div class="progress-markers" id="progressMarkers"></div>
+                    </div>
+                </div>
+
+                <div class="question-section" id="questionSection">
+                    <div class="welcome-screen" id="welcomeScreen">
+                        <h2>欢迎进入门诊实录学习</h2>
+                        <p>
+                            同学们，下面的视频是国医大师熊继柏的门诊实录，这是非常难得的学习机会。
+                            让我们跟随熊老收集病情信息、概括主诉、辨病、辨证、遣方用药，最后书写完整病历。
+                        </p>
+                        <div class="welcome-tips">
+                            <h4>学习要求</h4>
+                            <ul>
+                                <li>请带着问题观看视频，视频会在关键节点暂停</li>
+                                <li>在暂停处完成对应题目，检验学习效果</li>
+                                <li>答错时可查看AI医者思路，理解辨证思维</li>
+                                <li>全部完成后可获得完整病历和医者点评</li>
+                            </ul>
+                        </div>
+                        <button class="btn btn-primary" style="max-width: 200px;" onclick="startLearning()">
+                            开始学习之旅
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <div class="sidebar-title">📚 学习步骤</div>
+                    <ul class="step-list" id="stepList"></ul>
+                </div>
+
+                <div class="sidebar-card">
+                    <div class="sidebar-title">📊 答题统计</div>
+                    <div class="score-display">
+                        <div class="score-number" id="scoreNumber">0</div>
+                        <div class="score-total">/ <span id="totalQuestions">0</span> 题</div>
+                        <div class="score-label">当前答对题数</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <div class="sidebar-title">📝 患者信息</div>
+                    <div style="font-size: 13px; line-height: 2; color: #c4b090;">
+                        <div>姓名：王某某</div>
+                        <div>性别：女</div>
+                        <div>年龄：13岁</div>
+                        <div>就诊日期：2021.09.12</div>
+                        <div style="color: #d4a574; margin-top: 8px;">* 完成全部题目后解锁完整病历</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-section">
+            <div class="section-title">
+                <span class="title-icon">🤖</span>
+                <h3>中医AI助学助手</h3>
+            </div>
+            <div class="chat-panel" id="chatPanel">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-message ai">
+                        <div class="ai-label">岐黄小助手</div>
+                        你好！我是中医AI助学助手，可以帮你解答关于本案胃脘痛·寒湿困脾证的相关问题。有什么想问的吗？
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <textarea class="chat-input" id="chatInput" placeholder="输入你的问题..." rows="1" onkeydown="handleChatKeydown(event)"></textarea>
+                    <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="aiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🧠 医者AI辨治思路</h3>
+                <button class="modal-close" onclick="closeModal('aiModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="ai-thought-content" id="aiThoughtContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="recordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📋 完整门诊病历</h3>
+                <button class="modal-close" onclick="closeModal('recordModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="medical-record" id="medicalRecordContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="summaryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎓 学习总结与点评</h3>
+                <button class="modal-close" onclick="closeModal('summaryModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="final-summary" id="finalSummaryContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const steps = [
+            { id: 1, name: "门诊病案视频", icon: "▶" },
+            { id: 2, name: "收集病情信息（上）", icon: "📝", questionRange: [1, 5] },
+            { id: 3, name: "收集病情信息（下）", icon: "📋", questionRange: [6, 10] },
+            { id: 4, name: "AI辨治思路", icon: "🧠" },
+            { id: 5, name: "完整病历展示", icon: "�" },
+            { id: 6, name: "概括主诉与辨证", icon: "�", questionRange: [11, 17] },
+            { id: 7, name: "治疗方法选择", icon: "💊", questionRange: [18, 18] },
+            { id: 8, name: "方剂与药物分析", icon: "🌿", questionRange: [19, 20] },
+            { id: 9, name: "中医思政教育", icon: "🎓", questionRange: [21, 21] }
+        ];
+
+        const videoPausePoints = [
+            { time: 35, stepId: 2, description: "望舌问诊节点一" },
+            { time: 75, stepId: 3, description: "辨证用药节点二" }
+        ];
+
+        const questions = [
+            {
+                id: 1,
+                type: "single",
+                step: 2,
+                question: "患者本次发病的直接诱因是？",
+                options: [
+                    { label: "A", text: "军训劳累过度，耗伤气血" },
+                    { label: "B", text: "饮冰红茶，寒凉伤胃" },
+                    { label: "C", text: "饮食不洁，感染秽浊" },
+                    { label: "D", text: "情志不遂，肝气犯胃" },
+                    { label: "E", text: "暴饮暴食，食积中焦" }
+                ],
+                correctAnswer: "B",
+                hint: "患者自诉\"军训期间饮冰红茶后胃脘疼痛\"，冰红茶属寒凉之品，直中脾胃，为明确诱因。A中劳累为次要因素，C、D、E均无明确依据。"
+            },
+            {
+                id: 2,
+                type: "single",
+                step: 2,
+                question: "患者胃脘疼痛的性质为？",
+                options: [
+                    { label: "A", text: "胃脘灼痛，嘈杂泛酸" },
+                    { label: "B", text: "胃脘刺痛，痛有定处" },
+                    { label: "C", text: "胃脘胀痛，拒按" },
+                    { label: "D", text: "胃脘隐痛，喜温喜按" },
+                    { label: "E", text: "胃脘绞痛，辗转不安" }
+                ],
+                correctAnswer: "C",
+                hint: "病历明确\"胃脘胀痛，拒按\"。胀痛为气滞湿阻之象，拒按为实证特征。A为热痛，B为瘀血刺痛，D为虚寒隐痛，E为蛔厥或结石绞痛，均不吻合。"
+            },
+            {
+                id: 3,
+                type: "single",
+                step: 2,
+                question: "患者目前的食欲及进食状态为？",
+                options: [
+                    { label: "A", text: "食欲亢进，消谷善饥" },
+                    { label: "B", text: "不思饮食，食入则胀" },
+                    { label: "C", text: "饥不欲食，胃中嘈杂" },
+                    { label: "D", text: "食入即吐，恶闻食臭" },
+                    { label: "E", text: "嗜食生冷，喜饮寒凉" }
+                ],
+                correctAnswer: "B",
+                hint: "病历记载\"不思饮食\"，结合胃脘胀痛、拒按，为中焦寒湿困阻、脾失健运之象。A为胃火炽盛，C为胃阴不足，D为胃热或食积格拒，E为饮食习惯而非当前状态。"
+            },
+            {
+                id: 4,
+                type: "single",
+                step: 2,
+                question: "患者恶心欲呕的程度为？",
+                options: [
+                    { label: "A", text: "剧烈呕吐，食入即吐" },
+                    { label: "B", text: "偶尔恶心欲呕，未吐" },
+                    { label: "C", text: "恶心呕吐，吐后痛减" },
+                    { label: "D", text: "干呕无物，烦闷不宁" },
+                    { label: "E", text: "晨起恶心，午后消失" }
+                ],
+                correctAnswer: "B",
+                hint: "病历明确\"偶尔恶心欲呕\"，为轻度恶心、尚未呕吐。A为剧吐，C为吐后痛减（多见于食积），D为肝胃不和之干呕，E为妊娠恶阻特征，均不吻合。"
+            },
+            {
+                id: 5,
+                type: "single",
+                step: 2,
+                question: "患者大便情况如何？",
+                options: [
+                    { label: "A", text: "大便溏薄，日行数次" },
+                    { label: "B", text: "大便干结，数日一行" },
+                    { label: "C", text: "大便调，每日一行" },
+                    { label: "D", text: "大便带血，颜色暗红" },
+                    { label: "E", text: "腹泻如水，清稀无臭" }
+                ],
+                correctAnswer: "C",
+                hint: "病历明确\"大便调\"，即大便正常。A为脾虚湿盛之溏泄，B为津亏热结之便秘，D为远血（常见于胃肠出血），E为寒湿暴泻，均不符。"
+            },
+            {
+                id: 6,
+                type: "single",
+                step: 3,
+                question: "下列哪项是该患者最准确的主诉？",
+                options: [
+                    { label: "A", text: "脘腹胀痛7天" },
+                    { label: "B", text: "恶心欲呕反复发作7天" },
+                    { label: "C", text: "不思饮食、大便不调7天" },
+                    { label: "D", text: "军训后腹痛腹泻3天" },
+                    { label: "E", text: "胃脘灼痛、口干口苦3天" }
+                ],
+                correctAnswer: "A",
+                hint: "主诉需包含核心症状（脘腹胀痛）和病程（7天）。B以恶心为主，遗漏了疼痛；C中\"大便不调\"与事实不符（患者大便调）；D中\"腹泻\"不准确；E为热性疼痛表现，与本证不符。"
+            },
+            {
+                id: 7,
+                type: "single",
+                step: 3,
+                question: "以下哪项是该患者的舌象表现？",
+                options: [
+                    { label: "A", text: "舌红苔黄厚腻" },
+                    { label: "B", text: "舌淡胖大，苔白滑" },
+                    { label: "C", text: "舌红少苔，有裂纹" },
+                    { label: "D", text: "舌紫暗，有瘀斑" },
+                    { label: "E", text: "舌红苔薄黄，边尖红" }
+                ],
+                correctAnswer: "B",
+                hint: "病历明确\"舌苔白滑\"。白滑苔主寒湿、水饮内停。B选项中\"舌淡胖大\"为寒湿困脾之常见舌体，\"苔白滑\"为寒湿内盛之明征。A为湿热，C为阴虚，D为瘀血，E为热证，均不吻合。"
+            },
+            {
+                id: 8,
+                type: "single",
+                step: 3,
+                question: "以下哪项是该患者的脉象表现？",
+                options: [
+                    { label: "A", text: "脉弦数" },
+                    { label: "B", text: "脉细弱" },
+                    { label: "C", text: "脉滑" },
+                    { label: "D", text: "脉沉迟" },
+                    { label: "E", text: "脉涩" }
+                ],
+                correctAnswer: "C",
+                hint: "病历明确\"脉滑\"。滑脉主痰饮、湿浊、食积，与寒湿困脾之病机高度吻合。A为肝火或热证，B为气血两虚，D为里寒证（但以迟为主），E为瘀血证，均不切合。"
+            },
+            {
+                id: 9,
+                type: "single",
+                step: 3,
+                question: "该患者的中医病名诊断是？",
+                options: [
+                    { label: "A", text: "胃脘痛" },
+                    { label: "B", text: "痞满" },
+                    { label: "C", text: "呕吐" },
+                    { label: "D", text: "腹痛" },
+                    { label: "E", text: "霍乱" }
+                ],
+                correctAnswer: "A",
+                hint: "本病以胃脘部疼痛为主症，故辨为\"胃脘痛\"。痞满以心下痞塞、满闷不痛为主；呕吐以呕吐为主症；腹痛以脐周或少腹疼痛为主；霍乱以卒然吐泻交作为特征，均不吻合。"
+            },
+            {
+                id: 10,
+                type: "single",
+                step: 3,
+                question: "该患者的证型是？",
+                options: [
+                    { label: "A", text: "寒湿困脾证" },
+                    { label: "B", text: "湿热中阻证" },
+                    { label: "C", text: "肝气犯胃证" },
+                    { label: "D", text: "饮食停滞证" },
+                    { label: "E", text: "脾胃虚寒证" }
+                ],
+                correctAnswer: "A",
+                hint: "寒凉饮冷伤及中阳，寒湿内困，脾失运化，故见胃脘胀痛、不思饮食、苔白滑、脉滑，符合\"寒湿困脾证\"。B为湿热（舌红苔黄腻），C为气滞（多与情志相关），D为食积（以嗳腐吞酸为特征），E为虚寒（以隐痛喜按为特征），均不吻合。"
+            },
+            {
+                id: 11,
+                type: "fill",
+                step: 6,
+                question: "请用规范格式概括该患者的主诉。",
+                correctAnswer: "脘腹胀痛7天",
+                acceptableAnswers: ["脘腹胀痛7天", "胃脘胀痛7天", "脘腹胀痛七天", "胃脘胀痛七天"],
+                hint: "主诉须包含核心症状（胃脘胀痛）+ 病程（7天）。注意不要遗漏疼痛的性质（胀痛）和病程（7天），也不必将伴随症状（恶心、纳差）写入主诉。"
+            },
+            {
+                id: 12,
+                type: "single",
+                step: 6,
+                question: "该患者的中医病名诊断是？",
+                options: [
+                    { label: "A", text: "胃脘痛" },
+                    { label: "B", text: "痞满" },
+                    { label: "C", text: "呕吐" },
+                    { label: "D", text: "胁痛" },
+                    { label: "E", text: "霍乱" }
+                ],
+                correctAnswer: "A",
+                hint: "① 胃脘痛定义：胃脘痛又称胃痛，以上腹部胃脘近心窝处疼痛为主症。《素问·六元正纪大论》云\"木郁之发，民病胃脘当心而痛\"。本案以胃脘部胀痛为主症，故辨为胃脘痛。\n② 与痞满鉴别：痞满以心下痞塞、满闷不舒、按之柔软、压之不痛为特征，以满闷为主，疼痛不显或无疼痛。本案以\"胀痛\"为主，且有\"拒按\"，为实痛而非虚痞，故非痞满。\n③ 与呕吐鉴别：呕吐以胃气上逆、呕吐食物或痰涎为主症，可兼见胃痛，但以呕吐为突出表现。本案仅\"偶尔恶心欲呕\"，呕吐并非主症，故不属呕吐。\n④ 与胁痛鉴别：腹痛以胁肋部疼痛为主。\n⑤ 与霍乱鉴别：霍乱以卒然发作、上吐下泻并作为特征，多因秽浊疫毒所致。本案无吐泻交作，故非霍乱。\n⑥ 关键鉴别点总结：辨胃脘痛之要在于 \"痛在胃脘\" ——疼痛部位明确在上腹胃脘处，此为辨病第一要义，不可与痞满、腹痛混淆。"
+            },
+            {
+                id: 13,
+                type: "single",
+                step: 6,
+                question: "该患者的证型是？",
+                options: [
+                    { label: "A", text: "寒湿困脾证" },
+                    { label: "B", text: "湿热中阻证" },
+                    { label: "C", text: "肝气犯胃证" },
+                    { label: "D", text: "饮食停滞证" },
+                    { label: "E", text: "脾胃虚寒证" }
+                ],
+                correctAnswer: "A",
+                hint: "寒凉饮冷伤及中阳，寒湿内困，脾失运化，故见脘腹胀痛、不思饮食、苔白滑、脉滑，符合\"寒湿困脾证\"。B为湿热（舌红苔黄腻、灼痛），C为气滞（与情志相关、攻窜作痛），D为食积（嗳腐吞酸、厌食），E为虚寒（隐痛喜按、得食则缓），均不吻合。"
+            },
+            {
+                id: 14,
+                type: "single",
+                step: 6,
+                question: "本案发病的核心病机关键在于\"寒\"与\"湿\"的相互关系。以下哪项最准确地概括了\"寒\"与\"湿\"在本案中的关系？",
+                options: [
+                    { label: "A", text: "寒邪单独致病，湿为兼夹之邪，非主要因素" },
+                    { label: "B", text: "湿邪单独致病，寒为兼夹之邪，非主要因素" },
+                    { label: "C", text: "寒与湿均为外邪，由表入里，客于肠胃" },
+                    { label: "D", text: "寒从外受（饮冷伤中），湿从内生（脾失健运），寒湿相合，困遏中阳" },
+                    { label: "E", text: "寒与湿均由内生，为脾阳虚衰所致" }
+                ],
+                correctAnswer: "D",
+                hint: "本案\"寒\"源于外——饮冰红茶，寒邪直中；\"湿\"源于内——脾阳被寒邪所遏，运化失职，水湿内停。寒为湿之因，湿为寒之果，二者相合，困遏中阳。A、B均将寒湿割裂，失之片面；C将二者均视为纯外邪，忽略了内生之湿；E将二者均视为内生，忽视了明确的饮冷外寒诱因。"
+            },
+            {
+                id: 15,
+                type: "single",
+                step: 6,
+                question: "寒湿困脾，导致气机阻滞，不通则痛。以下哪项最能体现\"气机阻滞\"在症状上的具体表现？",
+                options: [
+                    { label: "A", text: "胃脘胀痛、拒按" },
+                    { label: "B", text: "不思饮食" },
+                    { label: "C", text: "偶尔恶心欲呕" },
+                    { label: "D", text: "舌苔白滑" },
+                    { label: "E", text: "大便调" }
+                ],
+                correctAnswer: "A",
+                hint: "气机阻滞，胃腑气滞不通，则见\"胀痛\"；邪实内阻，正邪相争，故\"拒按\"。胀痛为气滞的特征性表现，拒按为实证的佐证。B为脾失健运、纳化失常所致；C为胃气上逆；D为寒湿内盛之舌象；E为正常表现，均不能直接体现\"气机阻滞\"这一病机环节。"
+            },
+            {
+                id: 16,
+                type: "single",
+                step: 6,
+                question: "本案寒湿困脾，脾失健运。以下哪项最能直接反映脾失健运的表现？",
+                options: [
+                    { label: "A", text: "胃脘胀痛" },
+                    { label: "B", text: "拒按" },
+                    { label: "C", text: "不思饮食" },
+                    { label: "D", text: "恶心欲呕" },
+                    { label: "E", text: "苔白滑" }
+                ],
+                correctAnswer: "C",
+                hint: "脾主运化，脾失健运则水谷不化、纳运失常，故见\"不思饮食\"。不思饮食即纳呆，为脾运失职最直接、最典型的临床表现。A、B为气机阻滞、不通则痛的表现；D为胃气上逆；E为寒湿内盛之象，均为脾失健运之后所产生的继发表现，而非其直接体现。"
+            },
+            {
+                id: 17,
+                type: "single",
+                step: 6,
+                question: "本案若不及时治疗，寒湿困脾日久，最可能发生哪种病理演变？",
+                options: [
+                    { label: "A", text: "寒湿化热，转为湿热中阻证" },
+                    { label: "B", text: "寒湿伤阳，发展为脾胃虚寒证" },
+                    { label: "C", text: "气滞血瘀，转化为瘀血胃痛" },
+                    { label: "D", text: "湿浊下注，转为泄泻" },
+                    { label: "E", text: "寒湿犯肺，转为咳嗽" }
+                ],
+                correctAnswer: "B",
+                hint: "寒为阴邪，易伤阳气；湿为阴邪，易困脾阳。寒湿困脾日久，中阳被遏，脾阳渐衰，可由实证转为虚证，发展为脾胃虚寒证——从拒按变为喜温喜按，从胀痛变为隐痛。A若患者素体阳盛或过用温燥，可能化热，但此为\"可能\"而非\"最可能\"之常见演变；C多见于久痛入络；D可能因脾失健运而出现，但非最核心的演变方向；E非本病常见传变。"
+            },
+            {
+                id: 18,
+                type: "multiple",
+                step: 6,
+                question: "针对寒湿困脾之胃脘痛，应选用哪些治疗大法？（多选）",
+                options: [
+                    { label: "A", text: "燥湿健脾" },
+                    { label: "B", text: "温中散寒" },
+                    { label: "C", text: "理气止痛" },
+                    { label: "D", text: "消食导滞" },
+                    { label: "E", text: "清热利湿" },
+                    { label: "F", text: "滋阴养胃" }
+                ],
+                correctAnswer: ["A", "B", "C"],
+                hint: "本案为寒湿困脾之实证，治当\"温、燥、行\"——温中散寒以祛寒邪，燥湿健脾以化湿浊，理气止痛以畅气机。D（消食导滞）用于食积证，E（清热利湿）用于湿热证，F（滋阴养胃）用于阴虚证，均不切合本案。"
+            },
+            {
+                id: 19,
+                type: "single",
+                step: 8,
+                question: "下列哪个方剂最切合本案寒湿困脾之胃脘痛病机？",
+                options: [
+                    { label: "A", text: "平胃散" },
+                    { label: "B", text: "加味藿香正气散" },
+                    { label: "C", text: "保和丸" },
+                    { label: "D", text: "理中丸" },
+                    { label: "E", text: "香砂六君子汤" }
+                ],
+                correctAnswer: "B",
+                hint: "加味藿香正气散（藿香、厚朴、苏梗、白芷、陈皮、砂仁、神曲、法夏、茯苓、防风、甘草、生姜）集芳香化湿、温中散寒、理气和胃、消食导滞于一方，外散寒湿、内和脾胃，恰切寒湿困脾之机。\n\n平胃散（苍术、厚朴、陈皮、甘草）：专于燥湿运脾，但散寒之力不足，无解表之功，且本案有恶心，平胃散止呕之力弱。\n\n保和丸（山楂、神曲、半夏、茯苓、陈皮、连翘、莱菔子）：为消食导滞之方，治食积证，本案以寒湿为主而非食积。\n\n理中丸（人参、干姜、白术、甘草）：温中祛寒、补气健脾，为虚寒证而设，偏于温补，散寒化湿之力不及藿香正气散。\n\n香砂六君子汤（木香、砂仁、党参、白术、茯苓、甘草、半夏、陈皮）：益气健脾、行气化湿，偏于补虚，本案为实证，且散寒之力不足。"
+            },
+            {
+                id: 20,
+                type: "single",
+                step: 8,
+                question: "本案方中厚朴用量为20g，属于重用。其配伍用意是？",
+                options: [
+                    { label: "A", text: "燥湿消痰，下气除满" },
+                    { label: "B", text: "温中止痛，降逆止呕" },
+                    { label: "C", text: "健脾益气，渗湿止泻" },
+                    { label: "D", text: "疏肝理气，和胃止痛" },
+                    { label: "E", text: "清热燥湿，泻火解毒" }
+                ],
+                correctAnswer: "A",
+                hint: "厚朴味苦辛、性温，归脾胃肺大肠经，功善燥湿消痰、下气除满。《神农本草经》载其\"主中风伤寒……温中益气，消痰下气\"。本案胃脘胀痛、拒按，为寒湿困阻、气机壅滞之重证，重用厚朴20g，目的在于燥湿运脾、行气除胀，直接针对\"胀痛\"之主症。B为生姜、半夏之功；C为茯苓、白术之功；D为柴胡、香附之类；E为黄连、黄芩之类，均非厚朴所主。"
+            },
+            {
+                id: 21,
+                type: "single",
+                step: 9,
+                question: "现代许多青少年习惯在运动后立即饮用冰镇饮料或大量冰水，认为这样\"解渴\"\"爽快\"。从中医学角度看，这种做法最可能导致的不良后果是：",
+                options: [
+                    { label: "A", text: "寒邪直中脾胃，损伤中阳，日久可致脾胃虚寒，反复发作胃痛、腹胀、纳差" },
+                    { label: "B", text: "冰水仅影响口感，对身体健康无实质性影响" },
+                    { label: "C", text: "运动后立即饮用冰水会\"熄灭心火\"，导致心阳不足" },
+                    { label: "D", text: "冰水会使肌肉收缩，仅导致短暂的运动能力下降" },
+                    { label: "E", text: "冰水入胃后会迅速被体温中和，不会造成任何长期影响" }
+                ],
+                correctAnswer: "A",
+                hint: "① 寒邪直中的机制：剧烈运动后，人体腠理开泄、毛孔舒张、阳气外张，若此时骤然饮用冰镇饮料，寒邪可直中脾胃，遏伤中阳。脾胃为后天之本、气血生化之源，中阳一伤，运化失职，水谷不化，寒湿内生，轻则胃脘胀痛、纳呆，重则演变为慢性胃痛、虚寒泄泻、甚至影响生长发育。\n\n② 当代青少年的健康隐患：本案患者即为典型案例——军训运动后饮冰红茶，寒湿困脾而发胃痛。当代青少年运动后贪凉饮冷已成普遍现象，且长期如此，寒湿积久伤及脾肾之阳，可致反复发作的胃脘冷痛、完谷不化、四肢不温、精神不振，严重影响学习与生活质量。\n\n③ 中医养生智慧——\"形寒饮冷则伤肺\"\"寒湿伤阳\"：《黄帝内经·灵枢·邪气脏腑病形》云\"形寒寒饮则伤肺\"。寒饮直中，不仅伤及肺，更先伤脾胃。正确的做法是在运动后先休息片刻，待汗出稍缓，再饮用温水或常温饮品，切忌贪凉。若已有胃痛不适，可用生姜红糖水或温敷胃脘以散寒止痛。\n\n④ 防大于治——养生即养命：中医强调\"上工治未病\"，与其病后服药，不如日常调护。本案用藿香正气散、重用厚朴虽可速效，但更重要的是让青少年懂得——一杯冰水的背后，可能是未来几十年反复发作的胃痛。培养健康的生活习惯，是对自己身体最深远的爱护。"
+            }
+        ];
+
+        const aiThoughtContent = `
+            <p>患者为 <span class="highlight">女，13岁</span>，因军训期间饮冰红茶，寒凉直中脾胃，寒湿内生，困阻中阳，脾失健运，气机阻滞，故见脘腹胀痛、拒按、不思饮食、偶有恶心。寒湿内盛，故见 <span class="highlight">舌苔白滑、脉滑</span>。</p>
+            <p>此为 <span class="highlight">胃脘痛（寒湿困脾证）</span> 之典型证候。</p>
+            <div class="formula">
+                辨证要点：寒凉诱因 + 脘腹胀痛 + 苔白滑 + 脉滑 = 寒湿困脾
+            </div>
+            <p>【病机分析】</p>
+            <p>• 病因：饮冷伤中，寒邪直中脾胃</p>
+            <p>• 病位：脾胃（中焦）</p>
+            <p>• 病性：实证（寒湿）</p>
+            <p>• 病机：寒湿困阻中焦，脾失健运，气机阻滞，不通则痛</p>
+        `;
+
+        const medicalRecordContent = `
+            <div class="record-section">
+                <div class="record-label">【主诉】</div>
+                <div class="record-content">胃脘胀痛7天。</div>
+            </div>
+            <div class="record-section">
+                <div class="record-label">【现病史】</div>
+                <div class="record-content">
+                    患者王某某，女，13岁，2021年9月12日就诊。7天前因军训期间饮冰红茶后，出现胃脘疼痛，自诉经输液治疗（具体用药不详）后疼痛不缓解。刻下：胃脘胀痛，拒按，不思饮食，偶尔恶心欲呕，大便调。
+                </div>
+            </div>
+            <div class="record-section">
+                <div class="record-label">【舌脉】</div>
+                <div class="record-content">舌苔白滑，脉滑。</div>
+            </div>
+            <div class="record-section">
+                <div class="record-label">【诊断】</div>
+                <div class="record-content">
+                    <p>中医病名：胃脘痛</p>
+                    <p>中医证型：寒湿困脾证</p>
+                </div>
+            </div>
+            <div class="record-section">
+                <div class="record-label">【治法】</div>
+                <div class="record-content">燥湿健脾，温中散寒，理气止痛</div>
+            </div>
+            <div class="record-section">
+                <div class="record-label">【方药】</div>
+                <div class="record-content">
+                    <p>加味藿香正气散</p>
+                    <p style="margin-top: 8px; font-size: 14px; color: #a08060;">
+                        藿香10g、厚朴20g、苏梗10g、白芷20g、陈皮10g、砂仁10g、神曲10g、法夏10g、茯苓15g、防风10g、甘草6g、生姜10g
+                    </p>
+                </div>
+            </div>
+        `;
+
+        const finalSummaryContent = (score, total) => {
+            const percentage = Math.round((score / total) * 100);
+            let comment = "";
+            if (percentage >= 90) {
+                comment = "优秀！你对本案的辨证论治掌握得非常扎实，继续保持！";
+            } else if (percentage >= 75) {
+                comment = "良好！对核心病机把握准确，部分细节还需加强。";
+            } else if (percentage >= 60) {
+                comment = "及格！基本思路正确，但辨证的细致程度还需提升。";
+            } else {
+                comment = "需要继续努力！建议复习寒湿困脾证的辨证要点。";
+            }
+            
+            return `
+                <h2>✅ 考核完成！</h2>
+                <div style="margin-bottom: 25px;">
+                    <div style="font-size: 48px; font-weight: bold; color: #d4a574;">${score} / ${total}</div>
+                    <div style="font-size: 16px; color: #a08060; margin-top: 5px;">正确率 ${percentage}%</div>
+                    <div style="margin-top: 15px; color: #c4b090; font-size: 15px;">${comment}</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h4>📌 本案要点</h4>
+                    <p>本案为 <strong style="color: #d4a574;">胃脘痛之寒湿困脾证</strong>，病因为饮冷伤中，寒湿内生，困阻脾阳，气机阻滞。治以 <strong style="color: #d4a574;">燥湿健脾、温中散寒、理气止痛</strong> 之法，方选 <strong style="color: #d4a574;">加味藿香正气散</strong>，重用 <strong style="color: #d4a574;">厚朴20g</strong> 以行气除胀、燥湿消痰。</p>
+                </div>
+                
+                <div class="summary-card">
+                    <h4>👨‍⚕️ 医者点评</h4>
+                    <p>寒湿之邪，非温不化，非燥不除。本案病在脾胃，治以芳香温燥之品，重在速战速决。厚朴重用20g，取其辛散苦降之力，直破寒湿壅滞之气机，胀痛得除，脾胃自和。</p>
+                </div>
+                
+                <div class="summary-card">
+                    <h4>💡 健康教育点睛</h4>
+                    <p>本案是当代青少年"贪凉饮冷致胃痛"的典型缩影。运动之后、盛夏之时，切忌畅饮冰镇饮料。一杯冰水的寒凉，损伤的不是一时的口感，而是长久的脾胃阳气。</p>
+                    <p style="margin-top: 10px;">中医养生智慧，贵在顺应四时、护养阳气——不贪凉、不过饮，方为护胃养生的根本之道。</p>
+                </div>
+                
+                <button class="btn btn-primary" style="margin-top: 20px;" onclick="restartLearning()">重新学习</button>
+            `;
+        };
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answeredQuestions = new Set();
+        let completedSteps = new Set();
+        let currentStep = 1;
+        let isPausedAtQuestion = false;
+        let hasStarted = false;
+        let selectedAnswers = [];
+
+        const video = document.getElementById('mainVideo');
+        const videoOverlay = document.getElementById('videoOverlay');
+        const startBtn = document.getElementById('startBtn');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const videoProgress = document.getElementById('videoProgress');
+        const videoProgressFill = document.getElementById('videoProgressFill');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const questionSection = document.getElementById('questionSection');
+        const progressFill = document.getElementById('progressFill');
+        const progressMarkers = document.getElementById('progressMarkers');
+        const progressText = document.getElementById('progressText');
+        const stepList = document.getElementById('stepList');
+        const scoreNumber = document.getElementById('scoreNumber');
+        const totalQuestions = document.getElementById('totalQuestions');
+
+        function init() {
+            renderStepList();
+            renderProgressMarkers();
+            updateScoreDisplay();
+            
+            totalQuestions.textContent = questions.length;
+            
+            video.addEventListener('timeupdate', onVideoTimeUpdate);
+            video.addEventListener('loadedmetadata', onVideoLoaded);
+            video.addEventListener('ended', onVideoEnded);
+            
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            videoProgress.addEventListener('click', seekVideo);
+            
+            startBtn.addEventListener('click', startLearning);
+            
+            initChatInput();
+        }
+
+        function renderStepList() {
+            stepList.innerHTML = steps.map((step, index) => `
+                <li class="step-item ${index === 0 ? 'active' : ''}" data-step="${step.id}" onclick="jumpToStep(${step.id})">
+                    <span class="step-icon">${step.icon}</span>
+                    <span>${step.name}</span>
+                </li>
+            `).join('');
+        }
+
+        function renderProgressMarkers() {
+            progressMarkers.innerHTML = videoPausePoints.map((point, index) => `
+                <div class="marker" style="left: ${point.percentage || 50}%" data-time="${point.time}">
+                    <div class="marker-label">${point.description}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateProgressMarkers() {
+            const duration = video.duration || 120;
+            const markers = progressMarkers.querySelectorAll('.marker');
+            markers.forEach((marker, index) => {
+                const point = videoPausePoints[index];
+                const percentage = (point.time / duration) * 100;
+                marker.style.left = percentage + '%';
+                point.percentage = percentage;
+            });
+        }
+
+        function onVideoLoaded() {
+            updateProgressMarkers();
+            updateTimeDisplay();
+        }
+
+        function onVideoTimeUpdate() {
+            const currentTime = video.currentTime;
+            const duration = video.duration;
+            
+            if (duration) {
+                const percentage = (currentTime / duration) * 100;
+                videoProgressFill.style.width = percentage + '%';
+            }
+            
+            updateTimeDisplay();
+            
+            if (hasStarted && !isPausedAtQuestion) {
+                checkPausePoints(currentTime);
+            }
+        }
+
+        function checkPausePoints(currentTime) {
+            for (let i = 0; i < videoPausePoints.length; i++) {
+                const point = videoPausePoints[i];
+                if (!point.passed && currentTime >= point.time - 0.5 && currentTime <= point.time + 0.5) {
+                    point.passed = true;
+                    pauseVideoAndShowQuestion(point.stepId);
+                    break;
+                }
+            }
+        }
+
+        function pauseVideoAndShowQuestion(stepId) {
+            video.pause();
+            isPausedAtQuestion = true;
+            playPauseBtn.textContent = '▶';
+            
+            const step = steps.find(s => s.id === stepId);
+            if (step && step.questionRange) {
+                currentStep = stepId;
+                updateStepList();
+                const startQ = step.questionRange[0];
+                currentQuestionIndex = startQ - 1;
+                renderQuestion();
+            }
+        }
+
+        function onVideoEnded() {
+            playPauseBtn.textContent = '▶';
+        }
+
+        function togglePlayPause() {
+            if (video.paused) {
+                video.play();
+                playPauseBtn.textContent = '⏸';
+            } else {
+                video.pause();
+                playPauseBtn.textContent = '▶';
+            }
+        }
+
+        function seekVideo(e) {
+            const rect = videoProgress.getBoundingClientRect();
+            const percentage = (e.clientX - rect.left) / rect.width;
+            if (video.duration) {
+                video.currentTime = percentage * video.duration;
+            }
+        }
+
+        function updateTimeDisplay() {
+            const current = formatTime(video.currentTime);
+            const total = formatTime(video.duration || 0);
+            timeDisplay.textContent = `${current} / ${total}`;
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function startLearning() {
+            hasStarted = true;
+            videoOverlay.classList.add('hidden');
+            video.play();
+            playPauseBtn.textContent = '⏸';
+            
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            currentStep = 1;
+            updateStepList();
+            updateOverallProgress();
+        }
+
+        function restartLearning() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answeredQuestions.clear();
+            completedSteps.clear();
+            currentStep = 1;
+            isPausedAtQuestion = false;
+            hasStarted = false;
+            selectedAnswers = [];
+            
+            videoPausePoints.forEach(p => p.passed = false);
+            
+            closeModal('summaryModal');
+            closeModal('aiModal');
+            closeModal('recordModal');
+            
+            video.currentTime = 0;
+            video.pause();
+            playPauseBtn.textContent = '▶';
+            
+            videoOverlay.classList.remove('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            questionSection.innerHTML = `
+                <div class="welcome-screen" id="welcomeScreen">
+                    <h2>欢迎进入门诊实录学习</h2>
+                    <p>
+                        同学们，下面的视频是国医大师熊继柏的门诊实录，这是非常难得的学习机会。
+                        让我们跟随熊老收集病情信息、概括主诉、辨病、辨证、遣方用药，最后书写完整病历。
+                    </p>
+                    <div class="welcome-tips">
+                        <h4>学习要求</h4>
+                        <ul>
+                            <li>请带着问题观看视频，视频会在关键节点暂停</li>
+                            <li>在暂停处完成对应题目，检验学习效果</li>
+                            <li>答错时可查看AI医者思路，理解辨证思维</li>
+                            <li>全部完成后可获得完整病历和医者点评</li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-primary" style="max-width: 200px;" onclick="startLearning()">
+                        开始学习之旅
+                    </button>
+                </div>
+            `;
+            
+            updateScoreDisplay();
+            updateStepList();
+            updateOverallProgress();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            if (!q) {
+                showFinalSummary();
+                return;
+            }
+            
+            const typeText = {
+                'single': '单选题',
+                'multiple': '多选题',
+                'fill': '填空题'
+            }[q.type];
+            
+            let optionsHtml = '';
+            
+            if (q.type === 'fill') {
+                optionsHtml = `
+                    <input type="text" class="fill-input" id="fillInput" placeholder="请输入答案..." onkeypress="if(event.key==='Enter') submitAnswer()">
+                `;
+            } else {
+                optionsHtml = `
+                    <ul class="options-list">
+                        ${q.options.map(opt => `
+                            <li class="option-item" data-label="${opt.label}" onclick="selectOption('${opt.label}', this)">
+                                <span class="option-label">${opt.label}.</span>
+                                <span class="option-text">${opt.text}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+            }
+            
+            const isAnswered = answeredQuestions.has(q.id);
+            const isLastInStep = isLastQuestionOfCurrentStep();
+            
+            questionSection.innerHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-number">第 ${q.id} 题</span>
+                        <span class="question-type">${typeText}</span>
+                    </div>
+                    <div class="question-text">${q.question}</div>
+                    ${optionsHtml}
+                    <div class="feedback-box" id="feedbackBox">
+                        <div class="feedback-title" id="feedbackTitle"></div>
+                        <div class="feedback-hint" id="feedbackHint"></div>
+                    </div>
+                    <button class="ai-thought-btn" id="aiThoughtBtn" onclick="showAIThought()">查看AI医者思路</button>
+                    <div class="action-buttons">
+                        ${currentQuestionIndex > 0 ? `<button class="btn btn-secondary" onclick="prevQuestion()">上一题</button>` : ''}
+                        <button class="btn btn-primary" id="submitBtn" onclick="submitAnswer()" ${isAnswered ? 'disabled' : ''}>
+                            ${isAnswered ? '已作答' : '提交答案'}
+                        </button>
+                        ${isLastInStep && isAnswered ? `<button class="btn btn-primary" onclick="continueVideo()">继续观看视频</button>` : ''}
+                        ${!isLastInStep && isAnswered ? `<button class="btn btn-primary" onclick="nextQuestion()">下一题</button>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            if (isAnswered) {
+                showFeedbackForAnswered(q);
+            }
+        }
+
+        function selectOption(label, element) {
+            const q = questions[currentQuestionIndex];
+            if (answeredQuestions.has(q.id)) return;
+            
+            if (q.type === 'single') {
+                document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+                element.classList.add('selected');
+                selectedAnswers = [label];
+            } else if (q.type === 'multiple') {
+                element.classList.toggle('selected');
+                if (selectedAnswers.includes(label)) {
+                    selectedAnswers = selectedAnswers.filter(a => a !== label);
+                } else {
+                    selectedAnswers.push(label);
+                }
+            }
+        }
+
+        function submitAnswer() {
+            const q = questions[currentQuestionIndex];
+            if (answeredQuestions.has(q.id)) return;
+            
+            let userAnswer;
+            let isCorrect = false;
+            
+            if (q.type === 'fill') {
+                userAnswer = document.getElementById('fillInput').value.trim();
+                isCorrect = q.acceptableAnswers.some(a => 
+                    a.replace(/\s/g, '') === userAnswer.replace(/\s/g, '')
+                );
+            } else if (q.type === 'single') {
+                if (selectedAnswers.length === 0) {
+                    alert('请选择一个答案');
+                    return;
+                }
+                userAnswer = selectedAnswers[0];
+                isCorrect = userAnswer === q.correctAnswer;
+            } else if (q.type === 'multiple') {
+                if (selectedAnswers.length === 0) {
+                    alert('请选择至少一个答案');
+                    return;
+                }
+                userAnswer = [...selectedAnswers].sort();
+                const correct = [...q.correctAnswer].sort();
+                isCorrect = userAnswer.length === correct.length && 
+                    userAnswer.every((a, i) => a === correct[i]);
+            }
+            
+            answeredQuestions.add(q.id);
+            if (isCorrect) {
+                score++;
+            }
+            
+            updateScoreDisplay();
+            showFeedback(q, isCorrect, userAnswer);
+            renderQuestion();
+        }
+
+        function showFeedback(q, isCorrect, userAnswer) {
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackHint = document.getElementById('feedbackHint');
+            const aiThoughtBtn = document.getElementById('aiThoughtBtn');
+            
+            if (!feedbackBox) return;
+            
+            feedbackBox.classList.add('show');
+            feedbackBox.classList.remove('correct', 'wrong');
+            feedbackBox.classList.add(isCorrect ? 'correct' : 'wrong');
+            
+            feedbackTitle.textContent = isCorrect ? '✓ 回答正确！' : '✗ 回答错误';
+            feedbackHint.textContent = q.hint;
+            
+            if (!isCorrect) {
+                aiThoughtBtn.classList.add('show');
+            }
+            
+            if (q.type === 'single' || q.type === 'multiple') {
+                const options = document.querySelectorAll('.option-item');
+                options.forEach(opt => {
+                    const label = opt.dataset.label;
+                    opt.classList.add('disabled');
+                    
+                    if (q.type === 'single') {
+                        if (label === q.correctAnswer) {
+                            opt.classList.add('correct');
+                        } else if (label === userAnswer && !isCorrect) {
+                            opt.classList.add('wrong');
+                        }
+                    } else if (q.type === 'multiple') {
+                        if (q.correctAnswer.includes(label)) {
+                            opt.classList.add('correct');
+                        } else if (selectedAnswers.includes(label) && !q.correctAnswer.includes(label)) {
+                            opt.classList.add('wrong');
+                        }
+                    }
+                });
+            } else if (q.type === 'fill') {
+                const input = document.getElementById('fillInput');
+                input.classList.add(isCorrect ? 'correct' : 'wrong');
+                input.disabled = true;
+                if (!isCorrect) {
+                    input.value = userAnswer + '  (正确答案：' + q.correctAnswer + ')';
+                }
+            }
+            
+            updateStepCompletion();
+        }
+
+        function showFeedbackForAnswered(q) {
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackHint = document.getElementById('feedbackHint');
+            const aiThoughtBtn = document.getElementById('aiThoughtBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            feedbackBox.classList.add('show');
+            feedbackBox.classList.add('correct');
+            feedbackTitle.textContent = '已作答';
+            feedbackHint.textContent = q.hint;
+            aiThoughtBtn.classList.add('show');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '已作答';
+            
+            if (q.type === 'single' || q.type === 'multiple') {
+                const options = document.querySelectorAll('.option-item');
+                options.forEach(opt => {
+                    const label = opt.dataset.label;
+                    opt.classList.add('disabled');
+                    const correctAns = Array.isArray(q.correctAnswer) ? q.correctAnswer : [q.correctAnswer];
+                    if (correctAns.includes(label)) {
+                        opt.classList.add('correct');
+                    }
+                });
+            } else if (q.type === 'fill') {
+                const input = document.getElementById('fillInput');
+                input.classList.add('correct');
+                input.disabled = true;
+                input.value = q.correctAnswer;
+            }
+        }
+
+        function isLastQuestionOfCurrentStep() {
+            const q = questions[currentQuestionIndex];
+            const step = steps.find(s => s.id === q.step);
+            if (!step || !step.questionRange) return false;
+            return currentQuestionIndex + 1 >= step.questionRange[1];
+        }
+
+        function nextQuestion() {
+            const q = questions[currentQuestionIndex];
+            const step = steps.find(s => s.id === q.step);
+            
+            if (isLastQuestionOfCurrentStep()) {
+                if (q.step === 6) {
+                    currentStep = 7;
+                    currentQuestionIndex++;
+                    selectedAnswers = [];
+                    updateStepList();
+                    updateOverallProgress();
+                    renderQuestion();
+                } else if (q.step === 7) {
+                    currentStep = 8;
+                    currentQuestionIndex++;
+                    selectedAnswers = [];
+                    updateStepList();
+                    updateOverallProgress();
+                    renderQuestion();
+                } else if (q.step === 8) {
+                    currentStep = 9;
+                    currentQuestionIndex++;
+                    selectedAnswers = [];
+                    updateStepList();
+                    updateOverallProgress();
+                    renderQuestion();
+                } else if (q.step === 9) {
+                    showFinalSummary();
+                } else {
+                    selectedAnswers = [];
+                    currentQuestionIndex++;
+                    renderQuestion();
+                }
+            } else {
+                selectedAnswers = [];
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            selectedAnswers = [];
+            currentQuestionIndex--;
+            if (currentQuestionIndex < 0) {
+                currentQuestionIndex = 0;
+            }
+            const q = questions[currentQuestionIndex];
+            if (q) {
+                currentStep = q.step;
+                updateStepList();
+            }
+            renderQuestion();
+        }
+
+        function continueVideo() {
+            const q = questions[currentQuestionIndex];
+            
+            if (q.step === 2) {
+                completedSteps.add(2);
+                currentStep = 2;
+                isPausedAtQuestion = false;
+                selectedAnswers = [];
+                updateStepList();
+                updateOverallProgress();
+                video.play();
+                playPauseBtn.textContent = '⏸';
+                questionSection.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #a08060;">
+                        <p style="font-size: 18px;">📺 继续观看视频...</p>
+                        <p style="margin-top: 10px; font-size: 14px;">下一个节点将有更多题目</p>
+                    </div>
+                `;
+            } else if (q.step === 3) {
+                showAIThoughtStep();
+            } else if (q.step === 6 || q.step === 7 || q.step === 8) {
+                nextQuestion();
+            } else {
+                isPausedAtQuestion = false;
+                selectedAnswers = [];
+                video.play();
+                playPauseBtn.textContent = '⏸';
+                questionSection.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #a08060;">
+                        <p style="font-size: 18px;">📺 继续观看视频...</p>
+                        <p style="margin-top: 10px; font-size: 14px;">下一个节点将有更多题目</p>
+                    </div>
+                `;
+            }
+            
+            updateOverallProgress();
+        }
+
+        function showAIThoughtStep() {
+            currentStep = 4;
+            completedSteps.add(3);
+            updateStepList();
+            updateOverallProgress();
+            
+            questionSection.innerHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-number">第三步 · 智能体补充提示</span>
+                        <span class="question-type">AI辨治思路</span>
+                    </div>
+                    <div style="text-align: center; padding: 30px 0;">
+                        <div style="font-size: 50px; margin-bottom: 20px;">🧠</div>
+                        <h3 style="color: #d4a574; margin-bottom: 15px;">医者AI辨治思路</h3>
+                        <p style="color: #c4b090; line-height: 1.8; margin-bottom: 20px;">
+                            完成第一阶段的病情信息收集后，让我们看看AI是如何分析这个病例的。
+                            点击下方按钮，查看完整的辨证思路分析。
+                        </p>
+                        <button class="btn btn-primary" style="max-width: 250px;" onclick="showAIThought()">
+                            查看AI辨治思路
+                        </button>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="showMedicalRecordStep()">
+                            查看完整病历
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showMedicalRecordStep() {
+            currentStep = 5;
+            completedSteps.add(4);
+            updateStepList();
+            updateOverallProgress();
+            
+            questionSection.innerHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-number">第四步 · 完整病历展示</span>
+                        <span class="question-type">门诊病历</span>
+                    </div>
+                    <div style="text-align: center; padding: 30px 0;">
+                        <div style="font-size: 50px; margin-bottom: 20px;">📋</div>
+                        <h3 style="color: #d4a574; margin-bottom: 15px;">中医门诊病历</h3>
+                        <p style="color: #c4b090; line-height: 1.8; margin-bottom: 20px;">
+                            下面是该患者的完整门诊病历（不含辨证分析、治法、方药部分）。
+                            请仔细阅读，为接下来的辨证论治做准备。
+                        </p>
+                        <button class="btn btn-primary" style="max-width: 250px;" onclick="showRecordModal()">
+                            查看完整病历
+                        </button>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="startSyndromeDifferentiation()">
+                            进入辨证论治
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startSyndromeDifferentiation() {
+            currentStep = 6;
+            completedSteps.add(5);
+            currentQuestionIndex = 10;
+            selectedAnswers = [];
+            updateStepList();
+            updateOverallProgress();
+            renderQuestion();
+        }
+
+        function updateStepCompletion() {
+            const q = questions[currentQuestionIndex];
+            const step = steps.find(s => s.id === q.step);
+            if (!step || !step.questionRange) return;
+            
+            const [start, end] = step.questionRange;
+            let allAnswered = true;
+            for (let i = start - 1; i < end; i++) {
+                if (!answeredQuestions.has(questions[i]?.id)) {
+                    allAnswered = false;
+                    break;
+                }
+            }
+            
+            if (allAnswered) {
+                completedSteps.add(q.step);
+                updateStepList();
+            }
+            
+            updateOverallProgress();
+        }
+
+        function updateStepList() {
+            const items = stepList.querySelectorAll('.step-item');
+            items.forEach((item, index) => {
+                const stepId = steps[index].id;
+                item.classList.remove('active', 'completed');
+                if (completedSteps.has(stepId)) {
+                    item.classList.add('completed');
+                }
+                if (stepId === currentStep) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        function updateOverallProgress() {
+            const completed = completedSteps.size;
+            const total = steps.length;
+            const percentage = (completed / total) * 100;
+            progressFill.style.width = percentage + '%';
+            progressText.textContent = `${completed} / ${total} 步`;
+        }
+
+        function updateScoreDisplay() {
+            scoreNumber.textContent = score;
+        }
+
+        function showAIThought() {
+            document.getElementById('aiThoughtContent').innerHTML = aiThoughtContent;
+            openModal('aiModal');
+        }
+
+        function showRecordModal() {
+            document.getElementById('medicalRecordContent').innerHTML = medicalRecordContent;
+            openModal('recordModal');
+        }
+
+        function showFinalSummary() {
+            completedSteps.add(9);
+            currentStep = 9;
+            updateStepList();
+            updateOverallProgress();
+            
+            document.getElementById('finalSummaryContent').innerHTML = finalSummaryContent(score, questions.length);
+            openModal('summaryModal');
+        }
+
+        function jumpToStep(stepId) {
+            const step = steps.find(s => s.id === stepId);
+            if (!step) return;
+            
+            if (stepId === 1) {
+                if (!hasStarted) return;
+                video.currentTime = 0;
+                isPausedAtQuestion = false;
+                video.play();
+                playPauseBtn.textContent = '⏸';
+                currentStep = 1;
+                updateStepList();
+                questionSection.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #a08060;">
+                        <p style="font-size: 18px;">📺 视频播放中...</p>
+                        <p style="margin-top: 10px; font-size: 14px;">请注意关键节点的答题互动</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (stepId === 4 && completedSteps.has(3)) {
+                showAIThoughtStep();
+                return;
+            }
+            
+            if (stepId === 5 && completedSteps.has(4)) {
+                showMedicalRecordStep();
+                return;
+            }
+            
+            if (step.questionRange) {
+                const [startQ, endQ] = step.questionRange;
+                const firstQ = questions[startQ - 1];
+                if (firstQ && answeredQuestions.has(firstQ.id)) {
+                    currentStep = stepId;
+                    currentQuestionIndex = startQ - 1;
+                    selectedAnswers = [];
+                    updateStepList();
+                    renderQuestion();
+                }
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                }
+            });
+        });
+
+        const aiKnowledgeBase = [
+            {
+                keywords: ["寒湿困脾", "什么是寒湿困脾", "寒湿困脾证"],
+                answer: "寒湿困脾证是指寒湿内盛，困阻脾阳，脾失健运所表现的证候。\n\n【临床表现】脘腹痞闷或胀痛，口腻纳呆，泛恶欲呕，口淡不渴，腹痛便溏，头身困重，或小便短少，肢体肿胀，或身目发黄，面色晦暗不泽，或妇女白带量多，舌体淡胖，舌苔白滑或白腻，脉濡缓或沉细。\n\n【辨证要点】以脘腹胀闷、口腻纳呆、便溏、身重与寒湿症状共见为辨证要点。\n\n本案患者因饮冰红茶，寒凉直中脾胃，寒湿内生，困阻中阳，故见胃脘胀痛、不思饮食、苔白滑、脉滑，是典型的寒湿困脾证。"
+            },
+            {
+                keywords: ["胃脘痛病因", "胃脘痛的病因", "胃痛病因", "为什么会胃痛"],
+                answer: "胃脘痛的病因主要有以下几类：\n\n1. **外邪犯胃**：寒、湿、热等外邪侵袭胃脘，其中以寒邪最为常见。如本案中饮冰红茶即为寒邪直中。\n\n2. **饮食伤胃**：饮食不节，暴饮暴食，或过食生冷、辛辣、肥甘厚味，损伤胃气。\n\n3. **肝气犯胃**：情志不遂，肝气郁结，横逆犯胃，胃失和降。\n\n4. **脾胃虚弱**：素体脾胃虚弱，或久病耗伤脾胃，脾阳不足，胃失温养。\n\n5. **瘀血停胃**：胃痛日久，气滞血瘀，瘀血内阻，不通则痛。\n\n本案的病因是：饮冷伤中 → 寒湿内生 → 困阻脾阳 → 气机阻滞 → 胃脘胀痛。"
+            },
+            {
+                keywords: ["加味藿香正气散", "藿香正气散组成", "藿香正气散方解", "藿香正气散功效"],
+                answer: "【加味藿香正气散组成】\n藿香10g、厚朴20g、苏梗10g、白芷20g、陈皮10g、砂仁10g、神曲10g、法夏10g、茯苓15g、防风10g、甘草6g、生姜10g\n\n【功效】芳香化湿，温中散寒，理气和胃，消食导滞\n\n【方解】\n• **藿香**：芳香化湿，和中止呕，为治寒湿霍乱吐泻之要药\n• **厚朴**：燥湿消痰，下气除满，重用20g以行气除胀\n• **苏梗、白芷、防风**：疏风散寒，芳香化湿\n• **陈皮、砂仁**：理气和中，化湿开胃\n• **法夏、生姜**：降逆止呕\n• **茯苓**：健脾渗湿\n• **神曲**：消食导滞\n• **甘草**：调和诸药\n\n本方集芳香化湿、温中散寒、理气和胃、消食导滞于一方，外散寒湿、内和脾胃，恰切寒湿困脾之机。"
+            },
+            {
+                keywords: ["厚朴功效", "厚朴的功效", "厚朴作用", "厚朴药用"],
+                answer: "【厚朴】\n• **性味归经**：苦、辛，温。归脾、胃、肺、大肠经。\n\n• **功效**：燥湿消痰，下气除满。\n\n• **主治**：\n  1. 湿滞伤中，脘痞吐泻\n  2. 食积气滞，腹胀便秘\n  3. 痰饮喘咳\n\n• **本案应用**：\n本案胃脘胀痛、拒按，为寒湿困阻、气机壅滞之重证。重用厚朴20g，目的在于：\n  - 燥湿运脾：燥化中焦寒湿\n  - 行气除胀：直接针对\"胀痛\"主症\n  - 下气止呕：配合半夏、生姜降逆和胃\n\n《神农本草经》载其\"主中风伤寒……温中益气，消痰下气\"。"
+            },
+            {
+                keywords: ["主诉", "什么是主诉", "怎么写主诉", "主诉怎么写"],
+                answer: "【主诉的定义】\n主诉是患者就诊时最主要的症状、体征及持续时间，也就是患者最痛苦的问题。\n\n【书写要求】\n1. **简明扼要**：一般15-20字以内\n2. **突出重点**：只写最主要的1-2个症状\n3. **包含时限**：必须写明持续时间\n4. **规范用语**：使用医学术语，不用诊断用语\n\n【本案主诉】\n\"脘腹胀痛7天\"\n\n✓ 核心症状：脘腹胀痛（部位+性质）\n✓ 持续时间：7天\n✗ 不需要写恶心、纳差等伴随症状\n✗ 不能写\"寒湿困脾证\"等诊断"
+            },
+            {
+                keywords: ["滑脉", "滑脉主病", "滑脉是什么", "脉滑"],
+                answer: "【滑脉】\n• **脉象特征**：往来流利，如珠走盘，应指圆滑。\n\n• **主病**：\n  1. **痰饮**：水湿内停，痰湿内阻\n  2. **食积**：饮食停滞，食积内停\n  3. **实热**：热盛血涌\n  4. **妊娠**：妇人孕脉（生理性滑脉）\n\n• **本案意义**：\n患者脉滑，主痰湿。寒湿困脾，脾失健运，水湿内停，痰湿内生，故脉见滑象。与苔白滑相互印证，是寒湿内盛之明征。"
+            },
+            {
+                keywords: ["白滑苔", "舌苔白滑", "白滑苔主病", "舌象"],
+                answer: "【白滑苔】\n• **舌象特征**：苔色白，苔面湿润多津，甚者水滑。\n\n• **主病**：\n  1. **寒湿内盛**：寒湿困脾，水湿内停\n  2. **痰饮内停**：脾阳不振，水饮不化\n  3. **外感寒湿**：寒湿之邪外侵\n\n• **本案意义**：\n患者舌苔白滑，是寒湿内盛的典型舌象。白主寒，滑主湿、主水饮。寒饮内停，上泛于舌，故见苔白而滑。结合脘腹胀痛、不思饮食、脉滑，四诊合参，辨证为寒湿困脾证。"
+            },
+            {
+                keywords: ["平胃散", "平胃散组成", "平胃散功效", "平胃散和藿香正气散区别"],
+                answer: "【平胃散】\n• **组成**：苍术、厚朴、陈皮、甘草\n• **功效**：燥湿运脾，行气和胃\n• **主治**：湿滞脾胃证。脘腹胀满，不思饮食，口淡无味，恶心呕吐，嗳气吞酸，肢体沉重，怠惰嗜卧，常多自利，舌苔白腻而厚，脉缓。\n\n【与藿香正气散的区别】\n\n| 比较项 | 平胃散 | 加味藿香正气散 |\n|--------|--------|----------------|\n| 组成 | 苍术、厚朴、陈皮、甘草 | 藿香、厚朴、苏梗、白芷、陈皮、砂仁、神曲、半夏、茯苓、防风、甘草、生姜 |\n| 散寒力 | 弱（无解表散寒药） | 强（藿香、白芷、防风、生姜） |\n| 止呕力 | 弱 | 强（半夏、生姜、苏梗） |\n| 消食力 | 无 | 有（神曲、砂仁） |\n| 健脾力 | 弱 | 强（茯苓健脾渗湿） |\n\n本案有明确的饮冷受寒诱因，且有恶心欲呕，故选加味藿香正气散更为贴切。"
+            },
+            {
+                keywords: ["理中丸", "理中丸组成", "理中丸功效", "理中丸和藿香正气散"],
+                answer: "【理中丸】\n• **组成**：人参、干姜、白术、甘草\n• **功效**：温中祛寒，补气健脾\n• **主治**：脾胃虚寒证。脘腹绵绵作痛，喜温喜按，呕吐，大便稀溏，脘痞食少，畏寒肢冷，口不渴，舌淡苔白润，脉沉细或沉迟无力。\n\n【与藿香正气散的区别】\n\n| 比较项 | 理中丸 | 加味藿香正气散 |\n|--------|--------|----------------|\n| 证型 | 脾胃虚寒（虚证） | 寒湿困脾（实证） |\n| 疼痛特点 | 隐痛、喜温喜按 | 胀痛、拒按 |\n| 治法 | 温中补虚 | 散寒燥湿，理气行滞 |\n| 用药侧重 | 温补（人参、干姜） | 温燥行（藿香、厚朴、白芷） |\n\n本案为寒湿困脾之实证，当以温燥行散为主，故不用偏于温补的理中丸。若寒湿日久伤阳，转为脾胃虚寒，则可用理中丸。"
+            },
+            {
+                keywords: ["痞满", "痞满和胃脘痛区别", "胃痛和痞满鉴别", "痞满是什么"],
+                answer: "【胃脘痛与痞满的鉴别】\n\n| 鉴别点 | 胃脘痛 | 痞满 |\n|--------|--------|------|\n| 主症 | 以疼痛为主 | 以满闷为主 |\n| 部位 | 胃脘部疼痛 | 心下（胃脘部）痞塞不通 |\n| 触诊 | 可有压痛、拒按 | 按之柔软，压之不痛 |\n| 性质 | 胀痛、刺痛、隐痛、灼痛等 | 痞闷、胀满不舒 |\n\n【鉴别要点】\n• 胃脘痛：**以痛为主**，痛势可急可缓，可有压痛\n• 痞满：**以胀为主**，满闷不舒，一般无明显疼痛\n\n本案患者以\"胃脘胀痛、拒按\"为主症，疼痛明显且拒按，故辨为胃脘痛，而非痞满。"
+            },
+            {
+                keywords: ["病机", "病机分析", "寒湿困脾病机", "发病机制"],
+                answer: "【本案病机分析】\n\n**病因**：饮冰红茶（寒凉饮冷）\n\n**病位**：脾胃（中焦）\n\n**病性**：实证（寒湿）\n\n**病机链条**：\n```\n饮冷伤中\n    ↓\n寒邪直中脾胃\n    ↓\n脾阳被遏，运化失职\n    ↓\n水湿内停，寒湿内生\n    ↓\n寒湿困阻中焦，气机阻滞\n    ↓\n不通则痛 → 胃脘胀痛、拒按\n脾失健运 → 不思饮食\n胃气上逆 → 恶心欲呕\n寒湿上蒸 → 舌苔白滑\n湿阻脉道 → 脉滑\n```\n\n**核心病机**：寒湿困脾，气机阻滞\n\n**辨证要点**：寒凉诱因 + 脘腹胀痛 + 苔白滑 + 脉滑 = 寒湿困脾"
+            },
+            {
+                keywords: ["治法", "治疗原则", "怎么治", "治疗方法"],
+                answer: "【本案治法】\n燥湿健脾，温中散寒，理气止痛\n\n【治法解析】\n\n1. **温中散寒**——针对\"寒\"\n  寒邪直中，当温而散之。用藿香、白芷、防风、生姜等辛温之品，温散中焦寒邪。\n\n2. **燥湿健脾**——针对\"湿\"\n  湿浊困脾，当燥而化之。用厚朴、苍术（藿香正气散中）、半夏、茯苓等，燥湿运脾，健脾渗湿。\n\n3. **理气止痛**——针对\"痛\"\n  气机阻滞，不通则痛，当行而通之。用厚朴、陈皮、砂仁等，行气导滞，通则不痛。\n\n【三字诀】温、燥、行\n• 温——温中散寒以祛其寒\n• 燥——燥湿健脾以化其湿\n• 行——理气止痛以通其滞"
+            },
+            {
+                keywords: ["熊继柏", "熊老", "国医大师", "熊继柏教授"],
+                answer: "【国医大师熊继柏教授】\n\n熊继柏教授是全国著名中医学家，国医大师，湖南中医药大学教授，主任医师，博士生导师。\n\n• **从医经历**：13岁开始习医，16岁独立行医，从医60余年\n• **学术特点**：\n  - 经典功底深厚，尤擅《内经》《伤寒论》《金匮要略》\n  - 临床经验丰富，善治疑难杂病\n  - 辨证精准，用药果敢，常起重症\n  - 重视中医思维，强调\"辨证论治\"\n\n• **本案特点**：\n  本案是熊老门诊实录案例，体现了熊老的辨证思路：\n  1. 抓住主症：胃脘胀痛\n  2. 重视诱因：饮冰红茶\n  3. 舌脉合参：苔白滑、脉滑\n  4. 辨证精准：寒湿困脾证\n  5. 方药对证：加味藿香正气散，重用厚朴行气除胀\n\n跟名师学习，重在学习其辨证思路和用药经验。"
+            },
+            {
+                keywords: ["养生", "预防", "怎么预防胃痛", "注意什么", "饮食注意"],
+                answer: "【胃脘痛的预防与调护】\n\n**饮食调护**：\n• 忌：生冷寒凉、辛辣刺激、肥甘厚味、暴饮暴食\n• 宜：温热、清淡、易消化的食物\n• 特别提醒：运动后切忌立即饮用冰镇饮料！\n\n**情志调畅**：\n• 保持心情舒畅，避免忧思恼怒\n• 肝气郁结易横逆犯胃，导致胃痛\n\n**起居有常**：\n• 注意腹部保暖，避免受凉\n• 规律作息，避免过度劳累\n\n**运动养生**：\n• 适当运动，如散步、八段锦、太极拳等\n• 有助于脾胃运化，增强体质\n\n【中医养生名言】\n• \"形寒寒饮则伤肺\"——《灵枢·邪气脏腑病形》\n• \"饮食自倍，肠胃乃伤\"——《素问·痹论》\n• \"上工治未病\"——《素问·四气调神大论》\n\n本案就是\"贪凉饮冷致胃痛\"的典型案例，养生护胃，从不贪凉饮冷开始！"
+            },
+            {
+                keywords: ["上工治未病", "治未病", "预防为主"],
+                answer: "【上工治未病】\n\n\"上工治未病\"出自《黄帝内经》，是中医预防医学的重要思想。\n\n**三层含义**：\n1. **未病先防**：在疾病发生之前，做好预防工作\n2. **既病防变**：已经患病，防止疾病发展传变\n3. **瘥后防复**：病愈后防止复发\n\n**本案的启示**：\n\n• 未病先防：运动后不贪凉饮冷，保护脾胃阳气\n• 既病防变：寒湿困脾若不及时治疗，日久可伤脾阳，转为脾胃虚寒证（从实证转为虚证）\n• 瘥后防复：胃痛痊愈后，仍需注意饮食调护，避免复发\n\n【健康教育意义】\n本案是当代青少年\"贪凉饮冷致胃痛\"的典型缩影。与其病后服药，不如日常调护。一杯冰水的背后，可能是未来几十年反复发作的胃痛。\n\n培养健康的生活习惯，是对自己身体最深远的爱护——这就是\"上工治未病\"的智慧。"
+            },
+            {
+                keywords: ["你好", "您好", "hi", "hello", "在吗"],
+                answer: "你好呀！我是岐黄小助手，专门帮你学习中医诊断学知识。📚\n\n你可以问我关于本案的任何问题，比如：\n• 什么是寒湿困脾证？\n• 胃脘痛有哪些病因？\n• 加味藿香正气散的组成和方解\n• 厚朴为什么要重用？\n• 怎么写主诉？\n• 滑脉主什么病？\n\n有什么想问的，尽管说吧！"
+            },
+            {
+                keywords: ["谢谢", "感谢", "多谢"],
+                answer: "不客气！能帮到你我也很高兴 🌟\n\n中医学习贵在坚持，多思考、多临证，慢慢就会有心得。有其他问题随时问我哦！加油！💪"
+            }
+        ];
+
+        function getAIResponse(question) {
+            const q = question.toLowerCase().trim();
+            
+            let bestMatch = null;
+            let maxScore = 0;
+            
+            for (const item of aiKnowledgeBase) {
+                for (const keyword of item.keywords) {
+                    let score = 0;
+                    const kw = keyword.toLowerCase();
+                    
+                    if (q.includes(kw)) {
+                        score = kw.length;
+                    }
+                    
+                    const qWords = q.split(/[，。？！\s,.;:]+/).filter(w => w.length > 1);
+                    const kwWords = kw.split(/[，。？！\s,.;:]+/).filter(w => w.length > 1);
+                    let matchCount = 0;
+                    for (const qw of qWords) {
+                        for (const kw of kwWords) {
+                            if (kw.includes(qw) || qw.includes(kw)) {
+                                matchCount++;
+                                score += 2;
+                            }
+                        }
+                    }
+                    
+                    if (score > maxScore) {
+                        maxScore = score;
+                        bestMatch = item;
+                    }
+                }
+            }
+            
+            if (bestMatch && maxScore >= 3) {
+                return bestMatch.answer;
+            }
+            
+            return "这个问题很有意思！🤔\n\n我是专注于本案胃脘痛·寒湿困脾证的AI助学助手，关于这个病例的问题我都可以解答。\n\n你可以试着问我：\n• 寒湿困脾证的临床表现\n• 加味藿香正气散的方解\n• 胃脘痛的病因有哪些\n• 厚朴的功效与主治\n• 如何写好主诉\n• 舌脉的辨证意义";
+        }
+
+        function handleChatKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addChatMessage(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 800 + Math.random() * 800);
+        }
+
+        function addChatMessage(text, type) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${type}`;
+            
+            if (type === 'ai') {
+                const formattedText = text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong style="color: #d4a574;">$1</strong>')
+                    .replace(/\n/g, '<br>')
+                    .replace(/```([\s\S]*?)```/g, '<pre style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; font-family: monospace; margin: 8px 0; white-space: pre-wrap;">$1</pre>');
+                
+                msgDiv.innerHTML = `
+                    <div class="ai-label">岐黄小助手</div>
+                    ${formattedText}
+                `;
+            } else {
+                msgDiv.textContent = text;
+            }
+            
+            messagesContainer.appendChild(msgDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message ai typing';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function initChatInput() {
+            const input = document.getElementById('chatInput');
+            input.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 80) + 'px';
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
